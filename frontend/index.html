@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>斗地主</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-table">
+        <!-- 顶部区域：底牌 -->
+        <div id="landlord-cards-area" class="player-area top-area">
+            <!-- 底牌将由JS动态生成 -->
+        </div>
+
+        <!-- 中间区域：西家、出牌区、东家 -->
+        <div class="middle-area">
+            <div id="west-player-area" class="player-area side-area west">
+                <!-- 西家手牌 -->
+            </div>
+
+            <div id="discard-area" class="player-area discard-area">
+                <!-- 中间出的牌 -->
+            </div>
+
+            <div id="east-player-area" class="player-area side-area east">
+                <!-- 东家手牌 -->
+            </div>
+        </div>
+
+        <!-- 底部区域：南家（自己） -->
+        <div id="south-player-area" class="player-area bottom-area">
+            <!-- 南家手牌 -->
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

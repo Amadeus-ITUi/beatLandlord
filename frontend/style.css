@@ -1,0 +1,114 @@
+/* 基本样式 */
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #006400; /* 深绿色背景，像牌桌 */
+    font-family: sans-serif;
+    overflow: hidden;
+}
+
+.game-table {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    justify-content: space-between;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.player-area {
+    display: flex;
+    gap: 5px;
+}
+
+/* 顶部区域：底牌 */
+.top-area {
+    justify-content: center;
+    height: 15%;
+}
+
+/* 中间区域 */
+.middle-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60%;
+}
+
+/* 边路玩家（东西家） */
+.side-area {
+    flex-direction: column;
+    width: 15%;
+    height: 100%;
+}
+.side-area.west {
+    justify-content: flex-start; /* 从上到下 */
+}
+.side-area.east {
+    justify-content: flex-end; /* 从下到上 */
+}
+
+
+/* 底部区域：南家 */
+.bottom-area {
+    justify-content: center;
+    align-items: flex-end;
+    height: 25%;
+}
+
+/* 出牌区域 */
+.discard-area {
+    justify-content: center;
+    align-items: center;
+    width: 60%;
+}
+
+/* 卡牌统一样式 */
+.card {
+    width: 80px;
+    height: 112px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    position: relative;
+}
+
+/* 卡牌花色 */
+.card .rank {
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    font-size: 20px;
+}
+.card .suit {
+    font-size: 48px;
+}
+.card.red { color: #d90000; }
+.card.black { color: #000; }
+
+/* 东西家手牌旋转 */
+.side-area.west .card {
+    transform: rotate(90deg) translateX(16px); /* 调整偏移以对齐 */
+    margin-bottom: -80px; /* 垂直重叠 */
+}
+.side-area.east .card {
+    transform: rotate(-90deg) translateX(-16px);
+    margin-top: -80px; /* 垂直重叠 */
+}
+
+/* 南家手牌重叠 */
+.bottom-area .card {
+    margin-left: -40px;
+}
+.bottom-area .card:first-child {
+    margin-left: 0;
+}
