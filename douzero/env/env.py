@@ -72,6 +72,21 @@ class Env:
 
         return get_obs(self.infoset)
 
+    def card_play_init(self, card_play_data):
+        """
+        Initialize the cards played in the game.
+        This is used for custom game setups.
+        """
+        self._env.reset()
+        for key in card_play_data:
+            if key != 'three_landlord_cards':
+                card_play_data[key].sort()
+        
+        self._env.card_play_init(card_play_data)
+        self.infoset = self._game_infoset
+
+        return get_obs(self.infoset)
+
     def step(self, action):
         """
         Step function takes as input the action, which

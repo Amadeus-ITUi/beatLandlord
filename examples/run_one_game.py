@@ -13,11 +13,16 @@ import sys
 import os
 import argparse
 
+# Add the project root to sys.path
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.insert(0, project_root)
+
 try:
     # Prefer using local package imports from repo
     from douzero.env.env import Env
     from douzero.evaluation.deep_agent import DeepAgent
     from douzero.evaluation.random_agent import RandomAgent
+    from douzero.evaluation.human_agent import HumanAgent, str_to_cards
 except Exception:
     # If imports fail, print helpful message and exit
     print('Failed to import douzero package. Make sure you run this from the repository root or install the package (pip install -e .)')
@@ -34,6 +39,10 @@ def main():
                         help="Path to landlord_down ckpt or 'random' or 'rlcard'")
     parser.add_argument('--preset', type=str, default='',
                         help="Optional preset name under baselines (e.g. douzero_ADP, douzero_WP, sl) to load all three models")
+    parser.add_argument('--human_player', type=str, default='none',
+                        help="Specify which player is human: 'landlord', 'landlord_up', 'landlord_down', or 'none'")
+    parser.add_argument('--custom_game', action='store_true',
+                        help="Enable custom game mode to manually set hands")
     args = parser.parse_args()
 
     # If preset is provided, override the three paths
@@ -45,7 +54,32 @@ def main():
 
     # Create an env (objective doesn't affect action selection)
     env = Env(objective='adp')
-    obs = env.reset()
+
+    if args.custom_game:
+        print("\n--- Custom Game Setup ---")
+        try:
+            landlord_hand_str = input("Enter landlord's 17 cards (space separated): ")
+            landlord_up_hand_str = input("Enter landlord_up's 17 cards (space separated): ")
+            landlord_down_hand_str = input("Enter landlord_down's 17 cards (space separated): ")
+            landlord_cards_str = input("Enter 3 landlord cards (space separated): ")
+
+            card_play_data = {
+                'landlord': str_to_cards(landlord_hand_str.split()),
+                'landlord_up': str_to_cards(landlord_up_hand_str.split()),
+                'landlord_down': str_to_cards(landlord_down_hand_str.split()),
+                'three_landlord_cards': str_to_cards(landlord_cards_str.split())
+            }
+            # The landlord gets the three extra cards
+            card_play_data['landlord'].extend(card_play_data['three_landlord_cards'])
+            
+            env.card_play_init(card_play_data)
+            print("Custom game initialized.")
+        except Exception as e:
+            print(f"Error setting up custom game: {e}. Exiting.")
+            return
+    else:
+        obs = env.reset()
+
 
     # mapping for pretty printing
     EnvCard2Str = {3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
@@ -57,7 +91,10 @@ def main():
         return [EnvCard2Str.get(c, str(c)) for c in card_list]
 
     # Helper to create agent from argument
-    def make_agent(position, arg_str):
+    def make_agent(position, arg_str, is_human):
+        if is_human:
+            print(f"Using HumanAgent for {position}")
+            return HumanAgent(position)
         # arg_str can be 'random', 'rlcard', or a path
         if arg_str == 'random':
             print(f"Using RandomAgent for {position}")
@@ -85,9 +122,9 @@ def main():
         print(f"No valid model for {position} ({arg_str}), using RandomAgent")
         return RandomAgent()
 
-    landlord_agent = make_agent('landlord', args.landlord)
-    agent_up = make_agent('landlord_up', args.landlord_up)
-    agent_down = make_agent('landlord_down', args.landlord_down)
+    landlord_agent = make_agent('landlord', args.landlord, args.human_player == 'landlord')
+    agent_up = make_agent('landlord_up', args.landlord_up, args.human_player == 'landlord_up')
+    agent_down = make_agent('landlord_down', args.landlord_down, args.human_player == 'landlord_down')
 
     # Replace GameEnv players with our agents
     env._env.players = {'landlord': landlord_agent,
