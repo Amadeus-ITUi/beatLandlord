@@ -12,7 +12,17 @@ def cards_to_str(card_list):
 
 def str_to_cards(card_str_list):
     """Convert string card list to integer list."""
-    return [Str2EnvCard.get(c.upper(), int(c)) for c in card_str_list]
+    result = []
+    for c in card_str_list:
+        c_upper = c.upper()
+        if c_upper in Str2EnvCard:
+            result.append(Str2EnvCard[c_upper])
+        else:
+            try:
+                result.append(int(c))
+            except ValueError:
+                raise ValueError(f"无法识别的牌: '{c}'. 请使用: 3-10, J, Q, K, A, 2, X, D")
+    return result
 
 class HumanAgent(object):
     """
